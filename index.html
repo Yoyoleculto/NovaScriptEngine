@@ -74,5 +74,5 @@ $("playBtn").onclick=()=>{if(playing)return;objects.forEach(compile);backup=obje
 $("stopBtn").onclick=()=>{if(!playing)return;backup?.forEach(b=>{b.m.position.copyFrom(b.p);b.m.rotation.copyFrom(b.r);b.m.scaling.copyFrom(b.s)});playing=false;$("playbadge").style.display="none";$("playBtn").disabled=false;$("stopBtn").disabled=true;if(selected)gizmo.attachToMesh(selected);log("— Stop —");toast("Prévisualisation arrêtée")};
 engine.runRenderLoop(()=>{let now=performance.now(),dt=Math.min((now-lastTime)/1000,.05);lastTime=now;if(playing)objects.forEach(m=>{let fn=scriptFns.get(m.uniqueId);if(fn){try{fn(m,dt,scene,log)}catch(e){log("Erreur "+m.name+": "+e.message);scriptFns.delete(m.uniqueId)}}});scene.render()});
 window.addEventListener("resize",()=>engine.resize());add("ground");add("box");add("sphere");select(null);setMode("position");
-})();
+})(); 
 </script></body></html>
