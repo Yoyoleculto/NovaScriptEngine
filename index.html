@@ -1,85 +1,143 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nova Script Engine 0.2</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Nova Script Engine — V1</title>
 <style>
-:root{color-scheme:dark;--bg:#10141d;--panel:#181f2b;--line:#303d50;--accent:#65b8ff;--text:#eaf1fb;--muted:#9aabc0}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Segoe UI,sans-serif;overflow:hidden}
-button,input,select,textarea{font:inherit;color:inherit}button{background:#263449;border:1px solid #3a4b63;border-radius:7px;padding:8px 10px;cursor:pointer}button:hover{border-color:var(--accent);background:#30445e}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:#1768a8;border-color:#368ed0}button.danger{background:#632d39}
-#top{height:52px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line);background:#151c27}.brand{font-weight:800;font-size:17px;margin-right:auto}.brand span{color:var(--accent)}.status{font-size:12px;color:var(--muted)}
-#layout{height:calc(100vh - 52px);display:grid;grid-template-columns:215px minmax(240px,1fr) 285px}.panel{background:var(--panel);min-width:0;overflow:auto}.left{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}
-.panel h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:0;padding:13px 12px 8px}.section{padding:10px 12px;border-bottom:1px solid var(--line)}.row{display:flex;gap:6px;flex-wrap:wrap}.row>*{flex:1}
-#tree{padding:4px 8px}.treeitem{padding:7px 8px;border-radius:6px;cursor:pointer}.treeitem:hover{background:#263449}.treeitem.active{background:#174d78;outline:1px solid #368ed0}
-#viewport{position:relative;min-width:0;min-height:0;background:#0d121a}#renderCanvas{width:100%;height:100%;display:block;touch-action:none;outline:none}
-#viewhint{position:absolute;left:12px;bottom:10px;color:#c0ccda;background:#101722cc;padding:7px 9px;border:1px solid #344256;border-radius:7px;font-size:11px;pointer-events:none}
-#playbadge{display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#176b42;padding:7px 14px;border-radius:20px;font-weight:700}
-.field{display:grid;grid-template-columns:66px 1fr;align-items:center;gap:7px;margin:6px 0}.field label{color:var(--muted);font-size:12px}.field input{width:100%;min-width:0;background:#101722;border:1px solid #344256;border-radius:5px;padding:6px}
-.small{font-size:11px;color:var(--muted);line-height:1.45}.toolbar-title{font-weight:700;margin-bottom:8px}
-#scriptCode{width:100%;min-height:190px;resize:vertical;background:#0d121a;color:#d9edff;border:1px solid #3a4b63;border-radius:7px;padding:10px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
-#console{height:95px;overflow:auto;background:#0d121a;border:1px solid #303d50;border-radius:6px;padding:7px;font:11px/1.5 ui-monospace,monospace;color:#b8c9dc;white-space:pre-wrap}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#243449;border:1px solid #49627e;padding:9px 14px;border-radius:8px;display:none;z-index:5}
-@media(max-width:760px){#layout{grid-template-columns:145px minmax(150px,1fr) 205px}#top{padding:0 6px;gap:5px}.brand{font-size:14px}.status{display:none}button{padding:7px;font-size:12px}}
-@media(max-width:560px){#layout{grid-template-columns:1fr;grid-template-rows:112px minmax(210px,1fr) 215px}.left{border:0;border-bottom:1px solid var(--line)}.right{border:0;border-top:1px solid var(--line)}#tree{display:flex;gap:4px;overflow:auto}.treeitem{white-space:nowrap}.panel h3{padding:5px 8px}.section{padding:6px 8px}}
-</style></head>
+:root{--bg:#10131a;--panel:#191f2a;--panel2:#202938;--line:#303b4d;--txt:#e8eef8;--muted:#9aa8bb;--blue:#69a7ff;--green:#62d6a5;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px system-ui,Segoe UI,Arial;overflow:hidden}
+header{height:54px;background:#151b25;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 14px}
+.logo{font-weight:800;letter-spacing:.3px;font-size:16px}.logo span{color:var(--blue)}.sub{color:var(--muted);font-size:12px}
+button,select,input,textarea{font:inherit;color:var(--txt);background:#263244;border:1px solid #3a4960;border-radius:7px;padding:7px 10px}
+button{cursor:pointer}button:hover{border-color:var(--blue);background:#30415a}button.primary{background:#2764b5;border-color:#4389e7}button.good{background:#176b50;border-color:#27966f}button.warn{background:#71413a;border-color:#a45a4e}
+.spacer{flex:1}.layout{height:calc(100vh - 54px);display:grid;grid-template-columns:220px minmax(260px,1fr) 290px}
+.left,.right{background:var(--panel);overflow:auto}.left{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}
+.paneltitle{padding:12px 13px;font-weight:700;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.section{padding:11px 12px;border-bottom:1px solid var(--line)}.muted{color:var(--muted);font-size:12px}.treeitem{padding:7px 9px;border-radius:6px;cursor:pointer;margin:2px 0}.treeitem:hover,.treeitem.sel{background:#2b3c55}.treeitem small{color:var(--muted);float:right}
+.center{display:flex;flex-direction:column;min-width:0}.toolbar{height:46px;display:flex;align-items:center;gap:6px;padding:6px 9px;background:#171e29;border-bottom:1px solid var(--line);overflow-x:auto}.viewport{position:relative;flex:1;min-height:180px;background:#101722}#renderCanvas{width:100%;height:100%;display:block;touch-action:none;outline:none}
+.hint{position:absolute;bottom:10px;left:12px;padding:7px 10px;background:#111923dd;border:1px solid #39485d;border-radius:7px;color:#c5d1e2;font-size:11px;pointer-events:none}
+#toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#18283b;border:1px solid #4b78aa;padding:8px 13px;border-radius:8px;display:none;z-index:5}
+.bottom{height:190px;max-height:34vh;background:#171d27;border-top:1px solid var(--line);display:flex;flex-direction:column}
+.tabs{display:flex;gap:5px;padding:7px 9px;border-bottom:1px solid var(--line)}.tab{padding:6px 10px}.tab.active{background:#314968;border-color:#5a8ec8}
+.tabbody{padding:9px;overflow:auto;flex:1}.assetgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:7px}
+.asset{background:#222d3c;border:1px solid #36465c;border-radius:8px;padding:9px;cursor:pointer;text-align:left}.asset b{display:block;margin-bottom:4px}.asset span{font-size:11px;color:var(--muted)}
+label{display:block;color:var(--muted);font-size:12px;margin:9px 0 4px}input[type=text],input[type=number],select{width:100%}input[type=color]{width:100%;height:34px;padding:3px}
+.row{display:flex;gap:6px}.row>*{flex:1;min-width:0}.fieldgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+textarea{width:100%;min-height:130px;resize:vertical;font:12px ui-monospace,Consolas,monospace;line-height:1.45;background:#101722}
+#console{font:12px ui-monospace,Consolas,monospace;white-space:pre-wrap;color:#b8c8db}.codeactions{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
+#touchUI{display:none;position:absolute;inset:auto 10px 12px 10px;justify-content:space-between;pointer-events:none}
+.pad{width:116px;height:116px;border-radius:50%;background:#16263a99;border:1px solid #8aa8ce88;pointer-events:auto;touch-action:none;position:relative}
+.pad:after{content:"";position:absolute;width:40px;height:40px;border-radius:50%;background:#8aa8ce88;left:37px;top:37px}
+.touchbtn{pointer-events:auto;border-radius:50%;width:58px;height:58px;background:#16263acc;margin:5px}
+@media(max-width:850px){.layout{grid-template-columns:155px minmax(200px,1fr)}.right{display:none}.bottom{height:170px}.logo{font-size:14px}.sub{display:none}}
+@media(max-width:560px){header{gap:5px;padding:0 7px}.layout{grid-template-columns:1fr}.left{display:none}.toolbar button{padding:6px 8px}.bottom{height:155px}.hint{max-width:85%;font-size:10px}}
+</style>
+</head>
 <body>
-<header id="top"><div class="brand">NOVA <span>SCRIPT ENGINE</span> <small style="font-size:10px;color:#9aabc0">0.2</small></div><span class="status" id="status">Projet sans titre</span>
-<button id="newScene">Nouvelle scène</button><button id="saveBtn">Sauver</button><button id="loadBtn">Ouvrir</button><input id="fileInput" type="file" accept=".json,application/json" hidden>
-<button class="primary" id="playBtn">▶ Play</button><button id="stopBtn" disabled>■ Stop</button></header>
-<div id="layout">
-<aside class="panel left"><h3>Hiérarchie</h3><div class="section"><div class="row"><button id="addBox">＋ Cube</button><button id="addSphere">＋ Sphère</button></div><div class="row" style="margin-top:6px"><button id="addGround">＋ Sol</button><button id="deleteBtn" class="danger">Supprimer</button></div></div><div id="tree"></div><div class="section small">Sélectionne un objet pour éditer ses propriétés et son script.</div></aside>
-<main id="viewport"><canvas id="renderCanvas"></canvas><div id="playbadge">▶ MODE TEST</div><div id="viewhint">Glisser : orbiter · Molette : zoom · Cliquer : sélectionner</div></main>
-<aside class="panel right"><h3>Inspecteur</h3><div id="inspector"><div class="section small">Sélectionne un objet.</div></div>
-<div class="section"><div class="toolbar-title">Transformation</div><div class="row"><button data-mode="position" class="mode primary">Déplacer</button><button data-mode="rotation" class="mode">Tourner</button><button data-mode="scale" class="mode">Taille</button></div></div>
-<div class="section"><div class="toolbar-title">Script JavaScript</div><div class="small" style="margin-bottom:7px">Le script sélectionné s'exécute pendant Play. API : <code>entity</code>, <code>deltaTime</code>, <code>scene</code>, <code>log()</code>.</div><textarea id="scriptCode" spellcheck="false" placeholder="// Sélectionne un objet pour écrire son script"></textarea><div class="row" style="margin-top:7px"><button id="applyScript" class="primary">Appliquer au projet</button><button id="exampleScript">Exemple</button></div><div class="small" style="margin:8px 0 5px">Console</div><div id="console">Nova Script Engine prêt.</div></div>
-<div class="section small">Prochaines étapes : composants, assets GLB, physique, 2D et export HTML5.</div></aside></div><div id="toast"></div>
+<header><div class="logo">NOVA <span>SCRIPT ENGINE</span></div><div class="sub">V1 · éditeur 3D navigateur</div><div class="spacer"></div><button id="saveBtn">Sauver projet</button><button id="loadBtn">Ouvrir</button><button id="exportBtn" class="good">Exporter HTML</button><input id="projectFile" type="file" accept=".json" hidden></header>
+<div class="layout">
+<aside class="left"><div class="paneltitle">Scène <button id="newSceneBtn">＋</button></div><div class="section"><div id="hierarchy"></div></div><div class="paneltitle">Bibliothèque d'assets</div><div class="section"><div class="muted">Assets intégrés · clique pour ajouter</div><div class="assetgrid" id="assetLibrary"></div></div></aside>
+<main class="center">
+<div class="toolbar"><button id="addCube">＋ Cube</button><button id="addSphere">＋ Sphère</button><button id="addGround">＋ Sol</button><button id="addLight">☼ Lumière</button><button id="focusBtn">Centrer</button><button id="playBtn" class="good">▶ Play</button><button id="stopBtn" class="warn" disabled>■ Stop</button><span class="muted" id="modeLabel">ÉDITION</span></div>
+<div class="viewport"><canvas id="renderCanvas"></canvas><div id="toast"></div><div class="hint">Édition : glisser = orbiter · molette = zoom · clic = sélectionner<br>Play : WASD / flèches · souris = regarder · Échap = libérer la souris</div>
+<div id="touchUI"><div class="pad" id="movePad" aria-label="Joystick déplacement"></div><div><button class="touchbtn" id="jumpBtn">↑</button><button class="touchbtn" id="lookBtn">◎</button></div></div></div>
+<div class="bottom"><div class="tabs"><button class="tab active" data-tab="assets">Assets</button><button class="tab" data-tab="script">Script</button><button class="tab" data-tab="console">Console</button></div><div class="tabbody" id="assetsTab"><div class="assetgrid" id="bottomAssets"></div></div><div class="tabbody" id="scriptTab" style="display:none"><div class="row"><select id="scriptPreset"><option value="rotate">Rotation continue</option><option value="bounce">Saut léger</option><option value="move">Déplacement WASD</option><option value="empty">Script vide</option></select><button id="insertPreset">Insérer exemple</button><button id="applyScript" class="primary">Appliquer au projet</button></div><textarea id="scriptEditor" spellcheck="false">// Script exécuté sur l'objet sélectionné à chaque frame.
+// API : entity, deltaTime, scene, log(message)
+entity.rotation.y += deltaTime;</textarea><div class="muted">Scripts JavaScript locaux uniquement. N'exécute pas de scripts provenant d'inconnus.</div></div><div class="tabbody" id="consoleTab" style="display:none"><div id="console">Nova Script Engine prêt.</div></div></div>
+</main>
+<aside class="right"><div class="paneltitle">Inspecteur</div><div class="section" id="inspector"><div class="muted">Sélectionne un objet dans la scène.</div></div><div class="paneltitle">Réglages de jeu</div><div class="section"><label>Contrôleur de départ</label><select id="controllerMode"><option value="fps">FPS · première personne</option><option value="tps">TPS · troisième personne</option></select><label>Vitesse du joueur</label><input id="playerSpeed" type="number" min="1" max="20" value="6"><label>Vitesse de caméra</label><input id="cameraSpeed" type="number" min=".2" max="4" step=".1" value="1"><p class="muted">Les contrôleurs sont des prototypes clavier/souris. Sur tablette, utilise le joystick affiché en mode Play.</p></div><div class="section"><button id="addFPS" class="block">＋ Personnage FPS</button> <button id="addTPS">＋ Personnage TPS</button><p class="muted">Personnages low-poly procéduraux inclus, sans téléchargement d'asset externe.</p></div></aside>
+</div>
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
 <script src="https://cdn.babylonjs.com/materialsLibrary/babylonjs.materials.min.js"></script>
 <script>
-window.addEventListener("error", function(ev) {
-  const t = document.getElementById("toast");
-  if (t) { t.textContent = "Erreur JavaScript : " + (ev.message || "chargement impossible"); t.style.display = "block"; }
-});
-(()=> {
-if (!window.BABYLON) { const t=document.getElementById("toast"); t.textContent="Babylon.js ne se charge pas. Vérifie la connexion Internet puis recharge la page."; t.style.display="block"; return; }
-
-const $=id=>document.getElementById(id),canvas=$("renderCanvas"),engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true});
-const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.055,.075,.105,1);
-const camera=new BABYLON.ArcRotateCamera("Camera",-Math.PI/2,1.08,14,new BABYLON.Vector3(0,1,0),scene);camera.attachControl(canvas,true);camera.wheelPrecision=45;camera.lowerRadiusLimit=3;camera.upperRadiusLimit=80;
-const hemi=new BABYLON.HemisphericLight("Ambiance",new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.85;
-const sun=new BABYLON.DirectionalLight("Soleil",new BABYLON.Vector3(-.5,-1,.4),scene);sun.position=new BABYLON.Vector3(8,12,-8);sun.intensity=.7;
-const grid=BABYLON.MeshBuilder.CreateGround("Grille",{width:100,height:100},scene),gm=new BABYLON.GridMaterial("GridMaterial",scene);gm.majorUnitFrequency=5;gm.minorUnitVisibility=.35;gm.gridRatio=1;gm.backFaceCulling=false;gm.mainColor=new BABYLON.Color3(.16,.2,.26);gm.lineColor=new BABYLON.Color3(.28,.36,.46);grid.material=gm;grid.isPickable=false;
-const gizmo=new BABYLON.GizmoManager(scene);gizmo.positionGizmoEnabled=true;gizmo.usePointerToAttachGizmos=false;
-let objects=[],selected=null,playing=false,backup=null,scriptFns=new Map(),lastTime=performance.now();
-function toast(t){$("toast").textContent=t;$("toast").style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("toast").style.display="none",2200)}
-function log(t){const c=$("console");c.textContent=(c.textContent+"\n"+String(t)).slice(-3500);c.scrollTop=c.scrollHeight}
-function unique(base){let i=1,n=base;while(objects.some(o=>o.name===n))n=base+" "+(++i);return n}
-function add(type,data){let m=type==="sphere"?BABYLON.MeshBuilder.CreateSphere(unique("Sphère"),{diameter:2,segments:24},scene):type==="ground"?BABYLON.MeshBuilder.CreateGround(unique("Sol"),{width:12,height:12},scene):BABYLON.MeshBuilder.CreateBox(unique("Cube"),{size:2},scene);
-m.position=type==="ground"?new BABYLON.Vector3(0,0,0):new BABYLON.Vector3((objects.length%3)*2-2,1,0);
-if(type!=="ground"){m.material=new BABYLON.StandardMaterial(m.name+" Mat",scene);m.material.diffuseColor=new BABYLON.Color3(.25+Math.random()*.5,.45+Math.random()*.4,.7+Math.random()*.25)}
-m.metadata={novaType:type,script:""};if(data){m.name=data.name||m.name;m.position.fromArray(data.position||[0,0,0]);m.rotation.fromArray(data.rotation||[0,0,0]);m.scaling.fromArray(data.scaling||[1,1,1]);m.metadata.script=data.script||"";if(m.material&&data.color)m.material.diffuseColor=BABYLON.Color3.FromArray(data.color)}
-objects.push(m);refresh();select(m);return m}
-function refresh(){$("tree").innerHTML="";objects.forEach(m=>{let e=document.createElement("div");e.className="treeitem"+(m===selected?" active":"");e.textContent=(m.metadata.novaType==="sphere"?"● ":m.metadata.novaType==="ground"?"▱ ":"◼ ")+m.name;e.onclick=()=>select(m);$("tree").append(e)});$("status").textContent=objects.length+" objet(s) · Scène"}
-function num(label,axis,val,fn){let d=document.createElement("div");d.className="field";let l=document.createElement("label");l.textContent=label+" "+axis.toUpperCase();let i=document.createElement("input");i.type="number";i.step=".1";i.value=val.toFixed(2);i.onchange=()=>{fn(Number(i.value)||0)};d.append(l,i);return d}
-function select(m){selected=m;gizmo.attachToMesh(m);refresh();let p=$("inspector");p.innerHTML="";if(!m){p.innerHTML='<div class="section small">Sélectionne un objet.</div>';$("scriptCode").value="";return}
-let s=document.createElement("div");s.className="section";let f=document.createElement("div");f.className="field";f.innerHTML="<label>Nom</label>";let inp=document.createElement("input");inp.value=m.name;inp.onchange=()=>{m.name=inp.value||m.name;refresh()};f.append(inp);s.append(f);
-[["Position",m.position],["Rotation",m.rotation],["Échelle",m.scaling]].forEach(([label,v],idx)=>{let h=document.createElement("div");h.className="toolbar-title";h.style.marginTop="10px";h.textContent=label;s.append(h);["x","y","z"].forEach(a=>s.append(num(label,a,v[a],n=>{(idx===0?m.position:idx===1?m.rotation:m.scaling)[a]=n;select(m)})))});p.append(s);$("scriptCode").value=m.metadata.script||""}
-function setMode(mode){gizmo.positionGizmoEnabled=mode==="position";gizmo.rotationGizmoEnabled=mode==="rotation";gizmo.scaleGizmoEnabled=mode==="scale";document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("primary",b.dataset.mode===mode))}
-document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-scene.onPointerObservable.add(i=>{if(i.type===BABYLON.PointerEventTypes.POINTERPICK&&i.pickInfo?.hit&&objects.includes(i.pickInfo.pickedMesh))select(i.pickInfo.pickedMesh)});
-$("addBox").onclick=()=>add("box");$("addSphere").onclick=()=>add("sphere");$("addGround").onclick=()=>add("ground");
-$("deleteBtn").onclick=()=>{if(!selected)return;objects=objects.filter(o=>o!==selected);selected.dispose();select(null);refresh()};
-$("applyScript").onclick=()=>{if(!selected){toast("Sélectionne d'abord un objet");return}selected.metadata.script=$("scriptCode").value;compile(selected);toast("Script enregistré dans la scène")};
-$("exampleScript").onclick=()=>{$("scriptCode").value="// Fait tourner cet objet en continu\nentity.rotation.y += deltaTime * 1.2;\n"};
-function compile(m){let src=m.metadata.script||"";if(!src.trim()){scriptFns.delete(m.uniqueId);return true}try{let fn=new Function("entity","deltaTime","scene","log",src);scriptFns.set(m.uniqueId,fn);return true}catch(e){log("Erreur de syntaxe dans "+m.name+" : "+e.message);return false}}
-function serialize(){return{format:"NovaScriptEngineScene",version:2,objects:objects.map(m=>({name:m.name,type:m.metadata.novaType,position:m.position.asArray(),rotation:m.rotation.asArray(),scaling:m.scaling.asArray(),color:m.material?.diffuseColor?.asArray()||null,script:m.metadata.script||""}))}}
-function save(){let b=new Blob([JSON.stringify(serialize(),null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="nova-scene.json";a.click();URL.revokeObjectURL(a.href);toast("Scène sauvegardée")}
-$("saveBtn").onclick=save;$("loadBtn").onclick=()=>$("fileInput").click();
-$("fileInput").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(d.format!=="NovaScriptEngineScene"||!Array.isArray(d.objects))throw Error();objects.forEach(o=>o.dispose());objects=[];scriptFns.clear();d.objects.forEach(o=>add(["box","sphere","ground"].includes(o.type)?o.type:"box",o));select(null);refresh();toast("Scène chargée")}catch{toast("Fichier de scène invalide")}$("fileInput").value=""};
-$("newScene").onclick=()=>{if(!confirm("Effacer la scène actuelle ?"))return;objects.forEach(o=>o.dispose());objects=[];scriptFns.clear();select(null);refresh();log("Nouvelle scène")};
-$("playBtn").onclick=()=>{if(playing)return;objects.forEach(compile);backup=objects.map(m=>({m,p:m.position.clone(),r:m.rotation.clone(),s:m.scaling.clone()}));playing=true;gizmo.attachToMesh(null);$("playbadge").style.display="block";$("playBtn").disabled=true;$("stopBtn").disabled=false;log("— Play —");toast("Scripts en cours d'exécution")};
-$("stopBtn").onclick=()=>{if(!playing)return;backup?.forEach(b=>{b.m.position.copyFrom(b.p);b.m.rotation.copyFrom(b.r);b.m.scaling.copyFrom(b.s)});playing=false;$("playbadge").style.display="none";$("playBtn").disabled=false;$("stopBtn").disabled=true;if(selected)gizmo.attachToMesh(selected);log("— Stop —");toast("Prévisualisation arrêtée")};
-engine.runRenderLoop(()=>{let now=performance.now(),dt=Math.min((now-lastTime)/1000,.05);lastTime=now;if(playing)objects.forEach(m=>{let fn=scriptFns.get(m.uniqueId);if(fn){try{fn(m,dt,scene,log)}catch(e){log("Erreur "+m.name+": "+e.message);scriptFns.delete(m.uniqueId)}}});scene.render()});
-window.addEventListener("resize",()=>engine.resize());add("ground");add("box");add("sphere");select(null);setMode("position");
+(() => {
+"use strict";
+const $=id=>document.getElementById(id);
+const canvas=$("renderCanvas");
+if(!window.BABYLON){$("toast").textContent="Babylon.js n'a pas chargé. Vérifie Internet puis recharge."; $("toast").style.display="block";return;}
+const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true});
+let scene,camera,light,selected=null,objects=[],scripts=new Map(),running=false,player=null,playerYaw=0,keys={},lastTime=performance.now(),savedTransforms=null;
+let touchMove={x:0,y:0};
+function say(msg){$("console").textContent += "\n"+msg;$("consoleTab").style.display="block";document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab==="console"));}
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display="none",2200);}
+function createScene(){
+ scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.055,.075,.105,1);scene.collisionsEnabled=true;
+ camera=new BABYLON.ArcRotateCamera("EditorCamera",Math.PI/4,1.05,15,new BABYLON.Vector3(0,1,0),scene);camera.attachControl(canvas,true);camera.wheelPrecision=45;
+ light=new BABYLON.HemisphericLight("AmbientLight",new BABYLON.Vector3(0,1,0),scene);light.intensity=.9;
+ const grid=BABYLON.MeshBuilder.CreateGround("Grid",{width:80,height:80},scene);grid.isPickable=false;
+ const gm=new BABYLON.GridMaterial("GridMaterial",scene);gm.majorUnitFrequency=5;gm.minorUnitVisibility=.35;gm.gridRatio=1;gm.backFaceCulling=false;gm.mainColor=new BABYLON.Color3(.15,.19,.25);gm.lineColor=new BABYLON.Color3(.35,.43,.55);gm.opacity=.65;grid.material=gm;grid.position.y=-.025;
+ addGround(false); refresh();
+}
+function material(name,color){let m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=BABYLON.Color3.FromHexString(color);m.specularColor=new BABYLON.Color3(.15,.15,.15);return m;}
+function register(mesh){objects.push(mesh);mesh.metadata=mesh.metadata||{};mesh.metadata.novaObject=true;refresh();select(mesh);return mesh;}
+function addCube(){let m=BABYLON.MeshBuilder.CreateBox("Cube",{size:2},scene);m.position.y=1;m.material=material("CubeMaterial","#4d91e8");register(m);}
+function addSphere(){let m=BABYLON.MeshBuilder.CreateSphere("Sphere",{diameter:2,segments:24},scene);m.position.y=1;m.material=material("SphereMaterial","#e8a34d");register(m);}
+function addGround(selectIt=true){if(objects.some(o=>o.name==="Ground"))return;let m=BABYLON.MeshBuilder.CreateGround("Ground",{width:14,height:14},scene);m.material=material("GroundMaterial","#526b5b");m.checkCollisions=true;m.metadata={novaObject:true};objects.push(m);if(selectIt)select(m);refresh();}
+function addLight(){let l=new BABYLON.PointLight("PointLight",new BABYLON.Vector3(2,5,2),scene);l.intensity=.8;let marker=BABYLON.MeshBuilder.CreateSphere("LightMarker",{diameter:.35},scene);marker.position.copyFrom(l.position);marker.material=material("LightMarkerMat","#ffe18a");marker.metadata={novaObject:true,light:l.name};register(marker);say("Lumière ponctuelle ajoutée.");}
+function makeCharacter(type){
+ const root=new BABYLON.TransformNode(type==="fps"?"FPS_Player":"TPS_Player",scene);root.position=new BABYLON.Vector3(0,0,3);
+ const bodyMat=material("CharacterBody","#397ed0"),skin=material("CharacterSkin","#e6b58c"),dark=material("CharacterDark","#26364c");
+ function part(name,shape,pos,scale,mat){let m=shape==="sphere"?BABYLON.MeshBuilder.CreateSphere(name,{diameter:1,segments:12},scene):BABYLON.MeshBuilder.CreateBox(name,{size:1},scene);m.parent=root;m.position.set(...pos);m.scaling.set(...scale);m.material=mat;m.isPickable=false;return m;}
+ part("Torso","box",[0,1.35,0],[.7,.9,.38],bodyMat);part("Head","sphere",[0,2.05,0],[.52,.55,.52],skin);
+ part("ArmL","box",[-.48,1.38,0],[.22,.8,.24],bodyMat);part("ArmR","box",[.48,1.38,0],[.22,.8,.24],bodyMat);
+ part("LegL","box",[-.19,.48,0],[.25,.85,.3],dark);part("LegR","box",[.19,.48,0],[.25,.85,.3],dark);
+ root.metadata={novaObject:true,character:type};objects.push(root);select(root);refresh();return root;
+}
+function select(o){selected=o;refresh();renderInspector();if(o){$("scriptEditor").value=scripts.get(o.uniqueId)||"// Script exécuté à chaque frame.\nentity.rotation.y += deltaTime;";}}
+function refresh(){const h=$("hierarchy");h.innerHTML="";objects.forEach(o=>{if(o.isDisposed())return;let d=document.createElement("div");d.className="treeitem"+(o===selected?" sel":"");d.textContent=(o.metadata?.character==="fps"?"🧍 FPS ":o.metadata?.character==="tps"?"🧍 TPS ":"◼ ")+o.name;d.onclick=()=>select(o);h.appendChild(d);});}
+function renderInspector(){
+ const box=$("inspector");if(!selected||selected.isDisposed()){box.innerHTML='<div class="muted">Sélectionne un objet dans la scène.</div>';return;}
+ const o=selected;let p=o.position||BABYLON.Vector3.Zero(),r=o.rotation||BABYLON.Vector3.Zero(),s=o.scaling||BABYLON.Vector3.One();
+ box.innerHTML=`<label>Nom</label><input id="objName" type="text"><label>Position X / Y / Z</label><div class="fieldgrid"><input id="px" type="number" step=".1"><input id="py" type="number" step=".1"><input id="pz" type="number" step=".1"></div><label>Rotation X / Y / Z (degrés)</label><div class="fieldgrid"><input id="rx" type="number" step="5"><input id="ry" type="number" step="5"><input id="rz" type="number" step="5"></div><label>Échelle X / Y / Z</label><div class="fieldgrid"><input id="sx" type="number" step=".1"><input id="sy" type="number" step=".1"><input id="sz" type="number" step=".1"></div><label>Couleur</label><input id="objColor" type="color" value="#4d91e8"><label><input id="collision" type="checkbox"> Activer collisions</label><div class="row"><button id="applyTransform">Appliquer</button><button id="deleteObj" class="warn">Supprimer</button></div>`;
+ $("objName").value=o.name;["px","py","pz"].forEach((id,i)=>$(id).value=[p.x,p.y,p.z][i].toFixed(2));["rx","ry","rz"].forEach((id,i)=>$(id).value=([r.x,r.y,r.z][i]*180/Math.PI).toFixed(1));["sx","sy","sz"].forEach((id,i)=>$(id).value=[s.x,s.y,s.z][i].toFixed(2));
+ $("collision").checked=!!o.checkCollisions;
+ let c=o.material?.diffuseColor;if(c)$("objColor").value=c.toHexString();
+ $("applyTransform").onclick=()=>{o.name=$("objName").value||"Objet";o.position.set(+$("px").value,+$("py").value,+$("pz").value);o.rotation.set(+$("rx").value*Math.PI/180,+$("ry").value*Math.PI/180,+$("rz").value*Math.PI/180);o.scaling.set(+$("sx").value,+$("sy").value,+$("sz").value);o.checkCollisions=$("collision").checked;if(o.material&&o.material.diffuseColor)o.material.diffuseColor=BABYLON.Color3.FromHexString($("objColor").value);refresh();toast("Inspecteur appliqué.");};
+ $("deleteObj").onclick=()=>{if(o.metadata?.character){o.getChildMeshes().forEach(m=>m.dispose());}o.dispose();objects=objects.filter(x=>x!==o);scripts.delete(o.uniqueId);selected=null;refresh();renderInspector();};
+}
+function focus(){if(selected){camera.setTarget(selected.getAbsolutePosition?selected.getAbsolutePosition():selected.position);camera.radius=8;}}
+function setTab(tab){["assets","script","console"].forEach(x=>$(x+"Tab").style.display=x===tab?"block":"none");document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));}
+function assetButtons(){let items=[["🧍","Personnage FPS","fps"],["🧍","Personnage TPS","tps"],["▣","Cube","cube"],["●","Sphère","sphere"],["▱","Sol","ground"],["☼","Lumière","light"]];["assetLibrary","bottomAssets"].forEach(id=>{let host=$(id);host.innerHTML="";items.forEach(([ico,name,kind])=>{let b=document.createElement("button");b.className="asset";b.innerHTML=`<b>${ico} ${name}</b><span>Ajouter à la scène</span>`;b.onclick=()=>spawn(kind);host.appendChild(b);});});}
+function spawn(k){if(k==="fps")makeCharacter("fps");else if(k==="tps")makeCharacter("tps");else if(k==="cube")addCube();else if(k==="sphere")addSphere();else if(k==="ground")addGround();else addLight();}
+function applyScript(){if(!selected){toast("Sélectionne d'abord un objet.");return;}scripts.set(selected.uniqueId,$("scriptEditor").value);toast("Script enregistré sur "+selected.name);say("Script appliqué à "+selected.name);}
+const presets={rotate:"// Rotation continue\nentity.rotation.y += deltaTime * 1.2;",bounce:"// Petit mouvement vertical\nentity.position.y = 1 + Math.abs(Math.sin(performance.now()/500)) * 0.6;",move:"// Déplacement simple avec les touches fléchées\nif (scene.__keys['ArrowLeft']) entity.position.x -= 3 * deltaTime;\nif (scene.__keys['ArrowRight']) entity.position.x += 3 * deltaTime;",empty:"// Écris ton script ici\n"};
+function startPlay(){
+ if(running)return;running=true;savedTransforms=new Map();objects.forEach(o=>savedTransforms.set(o.uniqueId,{p:o.position.clone(),r:o.rotation.clone(),s:o.scaling.clone()}));
+ const mode=$("controllerMode").value;player=objects.find(o=>o.metadata?.character===mode)||makeCharacter(mode);playerYaw=player.rotation.y;camera.detachControl();
+ if(mode==="fps"){camera=new BABYLON.UniversalCamera("GameCamera",new BABYLON.Vector3(player.position.x,player.position.y+1.65,player.position.z),scene);camera.minZ=.05;camera.speed=+$("playerSpeed").value;camera.angularSensibility=1800/(+$("cameraSpeed").value||1);camera.attachControl(canvas,true);camera.keysUp=[87,38];camera.keysDown=[83,40];camera.keysLeft=[65,37];camera.keysRight=[68,39];}
+ else {camera=new BABYLON.FollowCamera("GameCamera",new BABYLON.Vector3(0,4,-8),scene);camera.lockedTarget=player;camera.radius=7;camera.heightOffset=2.6;camera.rotationOffset=180;camera.cameraAcceleration=.08;camera.maxCameraSpeed=20;camera.attachControl(canvas,true);}
+ camera.checkCollisions=true;camera.applyGravity=false;
+ $("playBtn").disabled=true;$("stopBtn").disabled=false;$("modeLabel").textContent="PLAY · "+mode.toUpperCase();$("touchUI").style.display="flex";toast("Mode Play lancé.");canvas.focus();
+}
+function stopPlay(){if(!running)return;running=false;camera.detachControl();savedTransforms?.forEach((v,id)=>{let o=objects.find(x=>x.uniqueId===id);if(o&&!o.isDisposed()){o.position.copyFrom(v.p);o.rotation.copyFrom(v.r);o.scaling.copyFrom(v.s);}});createEditorCamera();$("playBtn").disabled=false;$("stopBtn").disabled=true;$("modeLabel").textContent="ÉDITION";$("touchUI").style.display="none";refresh();renderInspector();toast("Mode Play arrêté.");}
+function createEditorCamera(){camera=new BABYLON.ArcRotateCamera("EditorCamera",Math.PI/4,1.05,15,new BABYLON.Vector3(0,1,0),scene);camera.attachControl(canvas,true);camera.wheelPrecision=45;}
+function updatePlay(dt){
+ if(!player||player.isDisposed())return;const speed=+$("playerSpeed").value||6;let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+(-touchMove.y);let side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+touchMove.x;
+ if($("controllerMode").value==="tps"){let f=new BABYLON.Vector3(Math.sin(camera.rotation.y),0,Math.cos(camera.rotation.y));let right=new BABYLON.Vector3(f.z,0,-f.x);player.position.addInPlace(f.scale(forward*speed*dt)).addInPlace(right.scale(side*speed*dt));if(Math.abs(forward)+Math.abs(side)>.1)player.rotation.y=Math.atan2(right.x*side+f.x*forward,right.z*side+f.z*forward);}
+ else {player.position.x=camera.position.x;player.position.z=camera.position.z;player.position.y=0;camera.position.y=1.65;}
+}
+function tick(){let now=performance.now(),dt=Math.min(.05,(now-lastTime)/1000);lastTime=now;scene.__keys=keys;
+ if(running){updatePlay(dt);objects.forEach(o=>{let src=scripts.get(o.uniqueId);if(src){try{let fn=new Function("entity","deltaTime","scene","log",src);fn(o,dt,scene,m=>say(String(m)));}catch(e){say("Erreur script "+o.name+": "+e.message);scripts.delete(o.uniqueId);}}});}
+ scene.render();}
+function projectData(){return {format:"NovaScriptEngineProject",version:1,objects:objects.filter(o=>!o.isDisposed()).map(o=>({name:o.name,kind:o.metadata?.character||o.name.toLowerCase(),position:o.position.asArray(),rotation:o.rotation.asArray(),scaling:o.scaling.asArray(),color:o.material?.diffuseColor?.toHexString()||"#ffffff",collision:!!o.checkCollisions,script:scripts.get(o.uniqueId)||""})),settings:{controller:$("controllerMode").value,speed:+$("playerSpeed").value}};}
+function loadData(data){if(!data||data.format!=="NovaScriptEngineProject"||!Array.isArray(data.objects))throw Error("Fichier projet Nova invalide");objects.slice().forEach(o=>{if(!o.isDisposed())o.dispose()});objects=[];scripts.clear();data.objects.forEach(d=>{let o;if(d.kind==="fps"||d.kind==="tps")o=makeCharacter(d.kind);else if(d.kind==="sphere")o=BABYLON.MeshBuilder.CreateSphere(d.name,{diameter:2,segments:20},scene);else if(d.kind==="ground")o=BABYLON.MeshBuilder.CreateGround(d.name,{width:14,height:14},scene);else o=BABYLON.MeshBuilder.CreateBox(d.name,{size:2},scene);o.name=d.name;o.position.fromArray(d.position);o.rotation.fromArray(d.rotation);o.scaling.fromArray(d.scaling);if(o.material)o.material=material(d.name+"Mat",d.color||"#4d91e8");o.checkCollisions=!!d.collision;o.metadata=o.metadata||{};o.metadata.novaObject=true;if(!objects.includes(o))objects.push(o);if(d.script)scripts.set(o.uniqueId,d.script);});selected=objects[0]||null;if(data.settings){$("controllerMode").value=data.settings.controller||"fps";$("playerSpeed").value=data.settings.speed||6;}refresh();renderInspector();toast("Projet chargé.");}
+function exportHTML(){
+ const data=JSON.stringify(projectData()).replace(/</g,"\\u003c");
+ const out=`<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jeu Nova</title><style>html,body,#c{margin:0;width:100%;height:100%;overflow:hidden;background:#101722}#c{display:block;touch-action:none}#tip{position:fixed;bottom:10px;left:10px;color:white;background:#172333cc;padding:8px;border-radius:8px;font:12px Arial}</style><canvas id="c"></canvas><div id="tip">WASD / flèches · souris pour regarder</div><script src="https://cdn.babylonjs.com/babylon.js"><\\/script><script src="https://cdn.babylonjs.com/materialsLibrary/babylonjs.materials.min.js"><\\/script><script>const data=${data};const c=document.getElementById('c'),e=new BABYLON.Engine(c,true),s=new BABYLON.Scene(e);s.clearColor=new BABYLON.Color4(.055,.075,.105,1);const l=new BABYLON.HemisphericLight('l',new BABYLON.Vector3(0,1,0),s);const g=BABYLON.MeshBuilder.CreateGround('ground',{width:80,height:80},s);const gm=new BABYLON.GridMaterial('gm',s);gm.gridRatio=1;gm.opacity=.5;g.material=gm;let objs=[];data.objects.forEach(d=>{let o;if(d.kind==='sphere')o=BABYLON.MeshBuilder.CreateSphere(d.name,{diameter:2},s);else if(d.kind==='ground')o=BABYLON.MeshBuilder.CreateGround(d.name,{width:14,height:14},s);else if(d.kind==='fps'||d.kind==='tps'){o=new BABYLON.TransformNode(d.name,s);let b=BABYLON.MeshBuilder.CreateBox('body',{width:.7,height:1.4,depth:.4},s);b.parent=o;b.position.y=1.3;let h=BABYLON.MeshBuilder.CreateSphere('head',{diameter:.5},s);h.parent=o;h.position.y=2.1;}else o=BABYLON.MeshBuilder.CreateBox(d.name,{size:2},s);o.position.fromArray(d.position);o.rotation.fromArray(d.rotation);o.scaling.fromArray(d.scaling);if(o.material&&d.color){o.material=new BABYLON.StandardMaterial('m',s);o.material.diffuseColor=BABYLON.Color3.FromHexString(d.color);}objs.push([o,d]);});const mode=data.settings.controller||'fps',p=objs.find(x=>x[1].kind===mode)?.[0]||objs[0]?.[0];let cam;if(mode==='tps'){cam=new BABYLON.FollowCamera('cam',new BABYLON.Vector3(0,4,-8),s);cam.lockedTarget=p;cam.radius=7;cam.heightOffset=2.5;}else{cam=new BABYLON.UniversalCamera('cam',new BABYLON.Vector3(0,2,0),s);cam.attachControl(c,true);cam.keysUp=[87,38];cam.keysDown=[83,40];cam.keysLeft=[65,37];cam.keysRight=[68,39];}e.runRenderLoop(()=>{objs.forEach(([o,d])=>{if(d.script)try{new Function('entity','deltaTime','scene','log',d.script)(o,e.getDeltaTime()/1000,s,console.log)}catch(x){console.warn(x)}});s.render()});addEventListener('resize',()=>e.resize());<\\/script></html>`;
+ const blob=new Blob([out],{type:"text/html"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="nova-jeu-export.html";a.click();URL.revokeObjectURL(url);toast("Export HTML généré.");
+}
+$("addCube").onclick=addCube;$("addSphere").onclick=addSphere;$("addGround").onclick=()=>addGround();$("addLight").onclick=addLight;$("addFPS").onclick=()=>makeCharacter("fps");$("addTPS").onclick=()=>makeCharacter("tps");$("focusBtn").onclick=focus;
+$("playBtn").onclick=startPlay;$("stopBtn").onclick=stopPlay;$("applyScript").onclick=applyScript;$("insertPreset").onclick=()=>{$("scriptEditor").value=presets[$("scriptPreset").value];setTab("script");};
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setTab(t.dataset.tab));
+$("saveBtn").onclick=()=>{let blob=new Blob([JSON.stringify(projectData(),null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="mon-projet-nova.json";a.click();URL.revokeObjectURL(u);toast("Projet sauvegardé.");};
+$("loadBtn").onclick=()=>$("projectFile").click();$("projectFile").onchange=async e=>{try{loadData(JSON.parse(await e.target.files[0].text()));}catch(err){toast("Impossible de charger : "+err.message);}};
+$("exportBtn").onclick=exportHTML;$("newSceneBtn").onclick=()=>{if(confirm("Créer une nouvelle scène ?")){objects.slice().forEach(o=>o.dispose());objects=[];scripts.clear();selected=null;addGround();renderInspector();}};
+window.addEventListener("keydown",e=>{keys[e.code]=true;if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code)&&running)e.preventDefault();});
+window.addEventListener("keyup",e=>keys[e.code]=false);
+$("movePad").addEventListener("pointerdown",e=>{$("movePad").setPointerCapture(e.pointerId);movePad(e);});$("movePad").addEventListener("pointermove",e=>{if(e.buttons)movePad(e);});$("movePad").addEventListener("pointerup",()=>{touchMove={x:0,y:0};$("movePad").style.transform="";});
+function movePad(e){let r=$("movePad").getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);touchMove={x:Math.max(-1,Math.min(1,x)),y:Math.max(-1,Math.min(1,y))};}
+$("jumpBtn").onclick=()=>{if(player)player.position.y+=.4;};
+createScene();assetButtons();engine.runRenderLoop(tick);window.addEventListener("resize",()=>engine.resize());say("V1 initialisée. Les assets de base sont intégrés dans l'éditeur.");
 })();
-</script></body></html>
+</script>
+</body></html>
