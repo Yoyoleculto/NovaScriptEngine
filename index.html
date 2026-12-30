@@ -34,8 +34,15 @@ button,input,select,textarea{font:inherit;color:inherit}button{background:#26344
 <div class="section"><div class="toolbar-title">Script JavaScript</div><div class="small" style="margin-bottom:7px">Le script sélectionné s'exécute pendant Play. API : <code>entity</code>, <code>deltaTime</code>, <code>scene</code>, <code>log()</code>.</div><textarea id="scriptCode" spellcheck="false" placeholder="// Sélectionne un objet pour écrire son script"></textarea><div class="row" style="margin-top:7px"><button id="applyScript" class="primary">Appliquer au projet</button><button id="exampleScript">Exemple</button></div><div class="small" style="margin:8px 0 5px">Console</div><div id="console">Nova Script Engine prêt.</div></div>
 <div class="section small">Prochaines étapes : composants, assets GLB, physique, 2D et export HTML5.</div></aside></div><div id="toast"></div>
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
+<script src="https://cdn.babylonjs.com/materialsLibrary/babylonjs.materials.min.js"></script>
 <script>
+window.addEventListener("error", function(ev) {
+  const t = document.getElementById("toast");
+  if (t) { t.textContent = "Erreur JavaScript : " + (ev.message || "chargement impossible"); t.style.display = "block"; }
+});
 (()=> {
+if (!window.BABYLON) { const t=document.getElementById("toast"); t.textContent="Babylon.js ne se charge pas. Vérifie la connexion Internet puis recharge la page."; t.style.display="block"; return; }
+
 const $=id=>document.getElementById(id),canvas=$("renderCanvas"),engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true});
 const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.055,.075,.105,1);
 const camera=new BABYLON.ArcRotateCamera("Camera",-Math.PI/2,1.08,14,new BABYLON.Vector3(0,1,0),scene);camera.attachControl(canvas,true);camera.wheelPrecision=45;camera.lowerRadiusLimit=3;camera.upperRadiusLimit=80;
