@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nova Script Engine 0.2</title>
+<style>
+:root{color-scheme:dark;--bg:#10141d;--panel:#181f2b;--line:#303d50;--accent:#65b8ff;--text:#eaf1fb;--muted:#9aabc0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Segoe UI,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}button{background:#263449;border:1px solid #3a4b63;border-radius:7px;padding:8px 10px;cursor:pointer}button:hover{border-color:var(--accent);background:#30445e}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:#1768a8;border-color:#368ed0}button.danger{background:#632d39}
+#top{height:52px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line);background:#151c27}.brand{font-weight:800;font-size:17px;margin-right:auto}.brand span{color:var(--accent)}.status{font-size:12px;color:var(--muted)}
+#layout{height:calc(100vh - 52px);display:grid;grid-template-columns:215px minmax(240px,1fr) 285px}.panel{background:var(--panel);min-width:0;overflow:auto}.left{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}
+.panel h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:0;padding:13px 12px 8px}.section{padding:10px 12px;border-bottom:1px solid var(--line)}.row{display:flex;gap:6px;flex-wrap:wrap}.row>*{flex:1}
+#tree{padding:4px 8px}.treeitem{padding:7px 8px;border-radius:6px;cursor:pointer}.treeitem:hover{background:#263449}.treeitem.active{background:#174d78;outline:1px solid #368ed0}
+#viewport{position:relative;min-width:0;min-height:0;background:#0d121a}#renderCanvas{width:100%;height:100%;display:block;touch-action:none;outline:none}
+#viewhint{position:absolute;left:12px;bottom:10px;color:#c0ccda;background:#101722cc;padding:7px 9px;border:1px solid #344256;border-radius:7px;font-size:11px;pointer-events:none}
+#playbadge{display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#176b42;padding:7px 14px;border-radius:20px;font-weight:700}
+.field{display:grid;grid-template-columns:66px 1fr;align-items:center;gap:7px;margin:6px 0}.field label{color:var(--muted);font-size:12px}.field input{width:100%;min-width:0;background:#101722;border:1px solid #344256;border-radius:5px;padding:6px}
+.small{font-size:11px;color:var(--muted);line-height:1.45}.toolbar-title{font-weight:700;margin-bottom:8px}
+#scriptCode{width:100%;min-height:190px;resize:vertical;background:#0d121a;color:#d9edff;border:1px solid #3a4b63;border-radius:7px;padding:10px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
+#console{height:95px;overflow:auto;background:#0d121a;border:1px solid #303d50;border-radius:6px;padding:7px;font:11px/1.5 ui-monospace,monospace;color:#b8c9dc;white-space:pre-wrap}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#243449;border:1px solid #49627e;padding:9px 14px;border-radius:8px;display:none;z-index:5}
+@media(max-width:760px){#layout{grid-template-columns:145px minmax(150px,1fr) 205px}#top{padding:0 6px;gap:5px}.brand{font-size:14px}.status{display:none}button{padding:7px;font-size:12px}}
+@media(max-width:560px){#layout{grid-template-columns:1fr;grid-template-rows:112px minmax(210px,1fr) 215px}.left{border:0;border-bottom:1px solid var(--line)}.right{border:0;border-top:1px solid var(--line)}#tree{display:flex;gap:4px;overflow:auto}.treeitem{white-space:nowrap}.panel h3{padding:5px 8px}.section{padding:6px 8px}}
+</style></head>
+<body>
+<header id="top"><div class="brand">NOVA <span>SCRIPT ENGINE</span> <small style="font-size:10px;color:#9aabc0">0.2</small></div><span class="status" id="status">Projet sans titre</span>
+<button id="newScene">Nouvelle scène</button><button id="saveBtn">Sauver</button><button id="loadBtn">Ouvrir</button><input id="fileInput" type="file" accept=".json,application/json" hidden>
+<button class="primary" id="playBtn">▶ Play</button><button id="stopBtn" disabled>■ Stop</button></header>
+<div id="layout">
+<aside class="panel left"><h3>Hiérarchie</h3><div class="section"><div class="row"><button id="addBox">＋ Cube</button><button id="addSphere">＋ Sphère</button></div><div class="row" style="margin-top:6px"><button id="addGround">＋ Sol</button><button id="deleteBtn" class="danger">Supprimer</button></div></div><div id="tree"></div><div class="section small">Sélectionne un objet pour éditer ses propriétés et son script.</div></aside>
+<main id="viewport"><canvas id="renderCanvas"></canvas><div id="playbadge">▶ MODE TEST</div><div id="viewhint">Glisser : orbiter · Molette : zoom · Cliquer : sélectionner</div></main>
+<aside class="panel right"><h3>Inspecteur</h3><div id="inspector"><div class="section small">Sélectionne un objet.</div></div>
+<div class="section"><div class="toolbar-title">Transformation</div><div class="row"><button data-mode="position" class="mode primary">Déplacer</button><button data-mode="rotation" class="mode">Tourner</button><button data-mode="scale" class="mode">Taille</button></div></div>
+<div class="section"><div class="toolbar-title">Script JavaScript</div><div class="small" style="margin-bottom:7px">Le script sélectionné s'exécute pendant Play. API : <code>entity</code>, <code>deltaTime</code>, <code>scene</code>, <code>log()</code>.</div><textarea id="scriptCode" spellcheck="false" placeholder="// Sélectionne un objet pour écrire son script"></textarea><div class="row" style="margin-top:7px"><button id="applyScript" class="primary">Appliquer au projet</button><button id="exampleScript">Exemple</button></div><div class="small" style="margin:8px 0 5px">Console</div><div id="console">Nova Script Engine prêt.</div></div>
+<div class="section small">Prochaines étapes : composants, assets GLB, physique, 2D et export HTML5.</div></aside></div><div id="toast"></div>
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+<script>
+(()=> {
+const $=id=>document.getElementById(id),canvas=$("renderCanvas"),engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true});
+const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.055,.075,.105,1);
+const camera=new BABYLON.ArcRotateCamera("Camera",-Math.PI/2,1.08,14,new BABYLON.Vector3(0,1,0),scene);camera.attachControl(canvas,true);camera.wheelPrecision=45;camera.lowerRadiusLimit=3;camera.upperRadiusLimit=80;
+const hemi=new BABYLON.HemisphericLight("Ambiance",new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.85;
+const sun=new BABYLON.DirectionalLight("Soleil",new BABYLON.Vector3(-.5,-1,.4),scene);sun.position=new BABYLON.Vector3(8,12,-8);sun.intensity=.7;
+const grid=BABYLON.MeshBuilder.CreateGround("Grille",{width:100,height:100},scene),gm=new BABYLON.GridMaterial("GridMaterial",scene);gm.majorUnitFrequency=5;gm.minorUnitVisibility=.35;gm.gridRatio=1;gm.backFaceCulling=false;gm.mainColor=new BABYLON.Color3(.16,.2,.26);gm.lineColor=new BABYLON.Color3(.28,.36,.46);grid.material=gm;grid.isPickable=false;
+const gizmo=new BABYLON.GizmoManager(scene);gizmo.positionGizmoEnabled=true;gizmo.usePointerToAttachGizmos=false;
+let objects=[],selected=null,playing=false,backup=null,scriptFns=new Map(),lastTime=performance.now();
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("toast").style.display="none",2200)}
+function log(t){const c=$("console");c.textContent=(c.textContent+"\n"+String(t)).slice(-3500);c.scrollTop=c.scrollHeight}
+function unique(base){let i=1,n=base;while(objects.some(o=>o.name===n))n=base+" "+(++i);return n}
+function add(type,data){let m=type==="sphere"?BABYLON.MeshBuilder.CreateSphere(unique("Sphère"),{diameter:2,segments:24},scene):type==="ground"?BABYLON.MeshBuilder.CreateGround(unique("Sol"),{width:12,height:12},scene):BABYLON.MeshBuilder.CreateBox(unique("Cube"),{size:2},scene);
+m.position=type==="ground"?new BABYLON.Vector3(0,0,0):new BABYLON.Vector3((objects.length%3)*2-2,1,0);
+if(type!=="ground"){m.material=new BABYLON.StandardMaterial(m.name+" Mat",scene);m.material.diffuseColor=new BABYLON.Color3(.25+Math.random()*.5,.45+Math.random()*.4,.7+Math.random()*.25)}
+m.metadata={novaType:type,script:""};if(data){m.name=data.name||m.name;m.position.fromArray(data.position||[0,0,0]);m.rotation.fromArray(data.rotation||[0,0,0]);m.scaling.fromArray(data.scaling||[1,1,1]);m.metadata.script=data.script||"";if(m.material&&data.color)m.material.diffuseColor=BABYLON.Color3.FromArray(data.color)}
+objects.push(m);refresh();select(m);return m}
+function refresh(){$("tree").innerHTML="";objects.forEach(m=>{let e=document.createElement("div");e.className="treeitem"+(m===selected?" active":"");e.textContent=(m.metadata.novaType==="sphere"?"● ":m.metadata.novaType==="ground"?"▱ ":"◼ ")+m.name;e.onclick=()=>select(m);$("tree").append(e)});$("status").textContent=objects.length+" objet(s) · Scène"}
+function num(label,axis,val,fn){let d=document.createElement("div");d.className="field";let l=document.createElement("label");l.textContent=label+" "+axis.toUpperCase();let i=document.createElement("input");i.type="number";i.step=".1";i.value=val.toFixed(2);i.onchange=()=>{fn(Number(i.value)||0)};d.append(l,i);return d}
+function select(m){selected=m;gizmo.attachToMesh(m);refresh();let p=$("inspector");p.innerHTML="";if(!m){p.innerHTML='<div class="section small">Sélectionne un objet.</div>';$("scriptCode").value="";return}
+let s=document.createElement("div");s.className="section";let f=document.createElement("div");f.className="field";f.innerHTML="<label>Nom</label>";let inp=document.createElement("input");inp.value=m.name;inp.onchange=()=>{m.name=inp.value||m.name;refresh()};f.append(inp);s.append(f);
+[["Position",m.position],["Rotation",m.rotation],["Échelle",m.scaling]].forEach(([label,v],idx)=>{let h=document.createElement("div");h.className="toolbar-title";h.style.marginTop="10px";h.textContent=label;s.append(h);["x","y","z"].forEach(a=>s.append(num(label,a,v[a],n=>{(idx===0?m.position:idx===1?m.rotation:m.scaling)[a]=n;select(m)})))});p.append(s);$("scriptCode").value=m.metadata.script||""}
+function setMode(mode){gizmo.positionGizmoEnabled=mode==="position";gizmo.rotationGizmoEnabled=mode==="rotation";gizmo.scaleGizmoEnabled=mode==="scale";document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("primary",b.dataset.mode===mode))}
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+scene.onPointerObservable.add(i=>{if(i.type===BABYLON.PointerEventTypes.POINTERPICK&&i.pickInfo?.hit&&objects.includes(i.pickInfo.pickedMesh))select(i.pickInfo.pickedMesh)});
+$("addBox").onclick=()=>add("box");$("addSphere").onclick=()=>add("sphere");$("addGround").onclick=()=>add("ground");
+$("deleteBtn").onclick=()=>{if(!selected)return;objects=objects.filter(o=>o!==selected);selected.dispose();select(null);refresh()};
+$("applyScript").onclick=()=>{if(!selected){toast("Sélectionne d'abord un objet");return}selected.metadata.script=$("scriptCode").value;compile(selected);toast("Script enregistré dans la scène")};
+$("exampleScript").onclick=()=>{$("scriptCode").value="// Fait tourner cet objet en continu\nentity.rotation.y += deltaTime * 1.2;\n"};
+function compile(m){let src=m.metadata.script||"";if(!src.trim()){scriptFns.delete(m.uniqueId);return true}try{let fn=new Function("entity","deltaTime","scene","log",src);scriptFns.set(m.uniqueId,fn);return true}catch(e){log("Erreur de syntaxe dans "+m.name+" : "+e.message);return false}}
+function serialize(){return{format:"NovaScriptEngineScene",version:2,objects:objects.map(m=>({name:m.name,type:m.metadata.novaType,position:m.position.asArray(),rotation:m.rotation.asArray(),scaling:m.scaling.asArray(),color:m.material?.diffuseColor?.asArray()||null,script:m.metadata.script||""}))}}
+function save(){let b=new Blob([JSON.stringify(serialize(),null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="nova-scene.json";a.click();URL.revokeObjectURL(a.href);toast("Scène sauvegardée")}
+$("saveBtn").onclick=save;$("loadBtn").onclick=()=>$("fileInput").click();
+$("fileInput").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(d.format!=="NovaScriptEngineScene"||!Array.isArray(d.objects))throw Error();objects.forEach(o=>o.dispose());objects=[];scriptFns.clear();d.objects.forEach(o=>add(["box","sphere","ground"].includes(o.type)?o.type:"box",o));select(null);refresh();toast("Scène chargée")}catch{toast("Fichier de scène invalide")}$("fileInput").value=""};
+$("newScene").onclick=()=>{if(!confirm("Effacer la scène actuelle ?"))return;objects.forEach(o=>o.dispose());objects=[];scriptFns.clear();select(null);refresh();log("Nouvelle scène")};
+$("playBtn").onclick=()=>{if(playing)return;objects.forEach(compile);backup=objects.map(m=>({m,p:m.position.clone(),r:m.rotation.clone(),s:m.scaling.clone()}));playing=true;gizmo.attachToMesh(null);$("playbadge").style.display="block";$("playBtn").disabled=true;$("stopBtn").disabled=false;log("— Play —");toast("Scripts en cours d'exécution")};
+$("stopBtn").onclick=()=>{if(!playing)return;backup?.forEach(b=>{b.m.position.copyFrom(b.p);b.m.rotation.copyFrom(b.r);b.m.scaling.copyFrom(b.s)});playing=false;$("playbadge").style.display="none";$("playBtn").disabled=false;$("stopBtn").disabled=true;if(selected)gizmo.attachToMesh(selected);log("— Stop —");toast("Prévisualisation arrêtée")};
+engine.runRenderLoop(()=>{let now=performance.now(),dt=Math.min((now-lastTime)/1000,.05);lastTime=now;if(playing)objects.forEach(m=>{let fn=scriptFns.get(m.uniqueId);if(fn){try{fn(m,dt,scene,log)}catch(e){log("Erreur "+m.name+": "+e.message);scriptFns.delete(m.uniqueId)}}});scene.render()});
+window.addEventListener("resize",()=>engine.resize());add("ground");add("box");add("sphere");select(null);setMode("position");
+})();
+</script></body></html>
